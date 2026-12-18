@@ -36,7 +36,7 @@ Nous avons retenu :
 | Modèle | F1 | Recall | ROC-AUC | Accuracy |
 |---|---|---|---|---|
 | Régression logistique | 0,557 | 0,711 | 0,762 | 0,689 |
-| **Random Forest** | **0,603** | **0,719** | **0,816** | À compléter depuis MLflow |
+| **Random Forest** | **0,603** | **0,719** | **0,816** | 0.739513 depuis MLflow |
 | Gradient Boosting | 0,549 | 0,458 | 0,802 | 0,794 |
 
 ## 5. Le modèle retenu : Random Forest
