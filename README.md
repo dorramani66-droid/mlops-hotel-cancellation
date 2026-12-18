@@ -29,7 +29,7 @@ source venv/Scripts/activate
 Installez les dépendances dans l'environnement virtuel :
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 ```
 
 Lancez les expériences (régression logistique, Random Forest et Gradient
