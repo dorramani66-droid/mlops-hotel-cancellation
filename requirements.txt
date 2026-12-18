@@ -1,3 +1,5 @@
-mlflow>=2.9
+fastapi
+uvicorn
 pandas
-scikit-learn
+scikit-learn==1.10.0
+joblib

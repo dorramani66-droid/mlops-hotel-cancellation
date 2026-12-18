@@ -48,3 +48,10 @@ def test_predict_champ_manquant():
     incomplet = {k: v for k, v in RESERVATION.items() if k != "adr"}
     reponse = client.post("/predict", json=incomplet)
     assert reponse.status_code == 422
+
+
+
+def test_predict_sans_adulte():
+    reponse = client.post("/predict", json={**RESERVATION, "adults": 0})
+    assert reponse.status_code == 422
+    
