@@ -1,0 +1,80 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [develop, "projet-*"]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/hotel-cancellation-api
+
+jobs:
+  tests:
+    name: Installation, entrainement et tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Installer les dependances
+        run: pip install -r requirements-dev.txt
+
+      - name: Entrainer le modele
+        run: python ci/entrainer_ci.py
+
+      - name: Lancer les tests
+        run: pytest -v
+
+      - name: Garder le modele pour l'image
+        uses: actions/upload-artifact@v4
+        with:
+          name: modele
+          path: api/model/model.joblib
+
+  image:
+    name: Construction et publication de l'image
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Recuperer le modele entraine
+        uses: actions/download-artifact@v4
+        with:
+          name: modele
+          path: api/model
+
+      - name: Construire l'image
+        run: docker build -f docker/Dockerfile -t $IMAGE:latest -t $IMAGE:${{ github.sha }} .
+
+      - name: Tester l'image (l'API repond-elle ?)
+        run: |
+          docker run -d -p 8000:8000 --name api-test $IMAGE:latest
+          sleep 10
+          curl --fail http://localhost:8000/health
+
+      - name: Se connecter a GHCR
+        if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publier l'image sur GHCR (develop uniquement)
+        if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
+        run: |
+          docker push $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}

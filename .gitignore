@@ -8,3 +8,4 @@ __pycache__/
 kaggle.json
 api/model/*.joblib
 .pytest_cache/
+ci/metrics.json
