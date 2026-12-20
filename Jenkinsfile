@@ -42,8 +42,8 @@ pipeline {
         stage('Publication GHCR') {
             when { branch 'develop' }
             steps {
-                // Le jeton est stocke dans Jenkins (identifiant ghcr-token), jamais dans le depot
-                withCredentials([usernamePassword(credentialsId: 'ghcr-token',
+                // Le jeton est stocke dans Jenkins (identifiant github-pat), jamais dans le depot
+                withCredentials([usernamePassword(credentialsId: 'github-pat',
                                                   usernameVariable: 'GHCR_USER',
                                                   passwordVariable: 'GHCR_TOKEN')]) {
                     sh '''
