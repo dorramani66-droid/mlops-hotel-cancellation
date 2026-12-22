@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-api
+  labels:
+    app: hotel-api
+spec:
+  replicas: 2                      # 2 copies de l'API en parallele
+  selector:
+    matchLabels:
+      app: hotel-api
+  strategy:
+    type: RollingUpdate            # mise a jour sans coupure
+    rollingUpdate:
+      maxUnavailable: 0            # jamais moins de 2 pods prets
+      maxSurge: 1                  # on ajoute 1 nouveau pod avant d'en retirer un ancien
+  template:
+    metadata:
+      labels:
+        app: hotel-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/dorramani66-droid/hotel-cancellation-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: hotel-api-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:          # le pod recoit du trafic seulement s'il repond
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:           # Kubernetes redemarre le pod s'il ne repond plus
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
