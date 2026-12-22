@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hotel-api-config
+  labels:
+    app: hotel-api
+data:
+  APP_ENV: "production"
+  MODEL_NAME: "hotel-cancellation-model"
+  LOG_LEVEL: "info"
+  
